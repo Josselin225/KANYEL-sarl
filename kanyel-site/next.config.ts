@@ -30,6 +30,14 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Ne pas générer de fichier AGENTS.md à la racine du projet.
+  agentRules: false,
+  // Sur un hébergement mutualisé, le nombre de processus est limité : sans
+  // plafond, le build lance un worker par cœur et échoue (EAGAIN).
+  // NEXT_BUILD_CPUS=1 (script « build:serveur ») limite à un seul worker.
+  ...(process.env.NEXT_BUILD_CPUS
+    ? { experimental: { cpus: Math.max(1, Number(process.env.NEXT_BUILD_CPUS) || 1) } }
+    : {}),
   images: {
     // Les IP locales (localhost) ne servent qu'en développement ; ne jamais
     // les autoriser dans un build de production.

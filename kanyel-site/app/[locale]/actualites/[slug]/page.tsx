@@ -61,12 +61,12 @@ export default async function ArticleDetailPage({
       <ArticleJsonLd article={article} locale={locale as Locale} />
       <Header settings={settings} departments={departments} />
       <main>
-        <section className="relative flex h-[45vh] min-h-[340px] w-full items-end overflow-hidden bg-navy-deep">
+        <section className="relative flex min-h-[max(45vh,340px)] w-full items-end overflow-hidden bg-navy-deep">
           {article.cover_image && (
             <Image src={article.cover_image} alt={title} fill priority sizes="100vw" className="object-cover" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/90 via-navy-deep/30 to-navy-deep/50" />
-          <div className="relative mx-auto w-full max-w-3xl px-5 pb-14 sm:px-8">
+          <div className="relative mx-auto w-full max-w-3xl px-5 pb-14 pt-24 sm:px-8">
             <a href={`/${locale}/actualites`} className="text-sm font-semibold text-gold-light hover:underline">
               ← {t("back")}
             </a>

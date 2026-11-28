@@ -642,3 +642,22 @@ def public_media(request, path):
     if not os.path.isfile(full_path):
         raise Http404
     return serve_static(request, os.path.relpath(full_path, media_root), document_root=media_root)
+
+
+class HealthView(views.APIView):
+    """Contrôle de santé pour la supervision : 200 si l'API et la base répondent,
+    503 sinon. Ne renvoie aucune information sensible."""
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = []
+
+    def get(self, request, *args, **kwargs):
+        from django.db import connection
+
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1")
+        except Exception:
+            return Response({"status": "erreur", "database": False}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response({"status": "ok", "database": True})

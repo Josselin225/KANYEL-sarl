@@ -118,17 +118,18 @@ export default function Header({
       )}
 
       <div className="border-b border-border bg-white/95 backdrop-blur">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
+        <div className="flex items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6 lg:px-10">
           <Link href="/" className="shrink-0">
             <Logo />
           </Link>
 
-          <nav className="hidden items-center gap-0.5 lg:flex xl:gap-1">
-            {navLinks.map((link) => (
+          <nav className="hidden items-center gap-0.5 xl:flex 2xl:gap-1">
+            {/* « Accueil » est omis ici : le logo ramène déjà à l'accueil. */}
+            {navLinks.filter((link) => link.href !== "/").map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="relative whitespace-nowrap px-1.5 py-2 text-sm font-medium text-ink after:absolute after:bottom-0.5 after:left-1.5 after:right-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-200 after:content-[''] hover:text-navy hover:after:scale-x-100 xl:px-2"
+                className="relative whitespace-nowrap px-1.5 py-2 text-sm font-medium text-ink after:absolute after:bottom-0.5 after:left-1.5 after:right-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-200 after:content-[''] hover:text-navy hover:after:scale-x-100 2xl:px-2"
               >
                 {link.label}
               </Link>
@@ -141,7 +142,7 @@ export default function Header({
             >
               <button
                 type="button"
-                className="relative flex items-center gap-1 whitespace-nowrap px-1.5 py-2 text-sm font-medium text-ink after:absolute after:bottom-0.5 after:left-1.5 after:right-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-200 after:content-[''] hover:text-navy hover:after:scale-x-100 xl:px-2"
+                className="relative flex items-center gap-1 whitespace-nowrap px-1.5 py-2 text-sm font-medium text-ink after:absolute after:bottom-0.5 after:left-1.5 after:right-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-200 after:content-[''] hover:text-navy hover:after:scale-x-100 2xl:px-2"
                 aria-haspopup="true"
                 aria-expanded={activitiesOpen}
               >
@@ -174,21 +175,21 @@ export default function Header({
             </div>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2 xl:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 2xl:gap-3">
             <SearchButton />
 
-            <div className="hidden items-center gap-1 rounded-full bg-navy-soft p-1 text-xs font-semibold sm:flex">
+            <div className="flex items-center gap-0.5 rounded-full bg-navy-soft p-1 text-xs font-semibold sm:gap-1">
               <Link
                 href={pathname}
                 locale="fr"
-                className={`rounded-full px-2.5 py-1 ${locale === "fr" ? "bg-navy text-white" : "text-navy"}`}
+                className={`rounded-full px-2 py-1 sm:px-2.5 ${locale === "fr" ? "bg-navy text-white" : "text-navy"}`}
               >
                 FR
               </Link>
               <Link
                 href={pathname}
                 locale="en"
-                className={`rounded-full px-2.5 py-1 ${locale === "en" ? "bg-navy text-white" : "text-navy"}`}
+                className={`rounded-full px-2 py-1 sm:px-2.5 ${locale === "en" ? "bg-navy text-white" : "text-navy"}`}
               >
                 EN
               </Link>
@@ -196,7 +197,7 @@ export default function Header({
 
             <Link
               href="/#contact"
-              className="hidden whitespace-nowrap rounded-full bg-navy px-4 py-2.5 text-sm font-semibold text-white shadow-soft transition-transform hover:-translate-y-0.5 sm:inline-flex xl:px-5"
+              className="hidden whitespace-nowrap rounded-full bg-navy px-4 py-2.5 text-sm font-semibold text-white shadow-soft transition-transform hover:-translate-y-0.5 sm:inline-flex xl:hidden 2xl:inline-flex 2xl:px-5"
             >
               {t("cta")}
             </Link>
@@ -204,7 +205,7 @@ export default function Header({
             <button
               type="button"
               onClick={() => setMobileOpen((o) => !o)}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-navy lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-navy xl:hidden"
               aria-label={t("subMenu")}
             >
               <IconMenu open={mobileOpen} />
@@ -220,7 +221,7 @@ export default function Header({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden border-b border-border bg-white lg:hidden"
+            className="overflow-hidden border-b border-border bg-white xl:hidden"
           >
             <nav className="flex flex-col gap-1 px-5 py-4">
               {navLinks.map((link) => (

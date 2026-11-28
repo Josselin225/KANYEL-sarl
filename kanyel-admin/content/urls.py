@@ -17,6 +17,7 @@ from .views import (
     JobApplicationCreateView,
     JobOfferViewSet,
     LoginView,
+    HealthView,
     LogoutView,
     NewsletterSubscriberAdminViewSet,
     NewsletterSubscriberCreateView,
@@ -61,6 +62,7 @@ router.register("admin-users", AdminUserViewSet, basename="admin-user")
 router.register("audit-log", AuditLogEntryViewSet, basename="audit-log")
 
 urlpatterns = [
+    path("health/", HealthView.as_view(), name="health"),
     path("auth/login/", LoginView.as_view(), name="admin-login"),
     path("auth/change-password/", ChangeOwnPasswordView.as_view(), name="change-password"),
     path("auth/logout/", LogoutView.as_view(), name="admin-logout"),

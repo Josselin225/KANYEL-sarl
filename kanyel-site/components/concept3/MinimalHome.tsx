@@ -111,10 +111,10 @@ export default function MinimalHome({
   return (
     <main id="top">
       {/* HERO */}
-      <section id="home" className="relative flex h-[85vh] min-h-[520px] w-full items-end overflow-hidden">
+      <section id="home" className="relative flex min-h-[max(85vh,520px)] w-full items-end overflow-hidden">
         <Image src={heroImage} alt={t("imageAlt")} fill priority sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/90 via-navy-deep/25 to-navy-deep/40" />
-        <div className="relative mx-auto w-full max-w-7xl px-6 pb-16 sm:px-10 sm:pb-20">
+        <div className="relative mx-auto w-full max-w-7xl px-6 pb-16 pt-28 sm:px-10 sm:pb-20 sm:pt-32">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -126,7 +126,7 @@ export default function MinimalHome({
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 max-w-3xl font-display text-5xl font-semibold leading-[1.05] text-white sm:text-6xl md:text-7xl"
+            className="mt-6 max-w-3xl font-display text-4xl font-semibold leading-[1.05] text-white [overflow-wrap:anywhere] min-[400px]:text-5xl sm:text-6xl md:text-7xl"
           >
             {title}
           </motion.h1>

@@ -1,8 +1,9 @@
-Django==6.1.1
-djangorestframework==3.18.1
-django-cors-headers==4.9.0
-python-dotenv==1.2.3
-pillow==12.3.0
-cffi==2.1.1
-cryptography==50.0.2
-pycparser==3.12
+# Versions validées par la suite de tests (python manage.py test content) :
+#   - Python 3.11 + Django 5.2 LTS (production KDA BENIN)
+#   - Python 3.14 + Django 6.1 (développement)
+Django>=5.2,<6.2
+djangorestframework>=3.16,<3.19
+django-cors-headers>=4.6,<5
+python-dotenv>=1.0,<2
+pillow>=11,<14
+cryptography>=44
