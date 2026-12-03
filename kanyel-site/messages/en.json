@@ -134,6 +134,12 @@
     "kicker": "In pictures",
     "title": "This trade in photos"
   },
+  "departmentVideos": {
+    "kicker": "On video",
+    "title": "Our work on video",
+    "play": "Play video",
+    "watchOnYoutube": "Watch on YouTube"
+  },
   "partners": {
     "kicker": "Trusted by",
     "title": "Our Partners"

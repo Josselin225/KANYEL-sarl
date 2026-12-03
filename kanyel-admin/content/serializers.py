@@ -12,6 +12,7 @@ from .models import (
     Credential,
     Department,
     DepartmentImage,
+    DepartmentVideo,
     FAQ,
     GalleryItem,
     JobApplication,
@@ -55,6 +56,24 @@ class DepartmentImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = DepartmentImage
         fields = ["id", "department", "order", "image", "caption_fr", "caption_en", "is_published"]
+
+
+class DepartmentVideoSerializer(serializers.ModelSerializer):
+    department = serializers.SlugRelatedField(slug_field="slug", queryset=Department.objects.all())
+    youtube_id = serializers.CharField(read_only=True)
+    # Miniature servie par YouTube, affichée avant le lancement de la lecture.
+    thumbnail = serializers.SerializerMethodField()
+
+    class Meta:
+        model = DepartmentVideo
+        fields = [
+            "id", "department", "order", "url", "youtube_id", "thumbnail",
+            "title_fr", "title_en", "is_published",
+        ]
+
+    def get_thumbnail(self, obj):
+        video_id = obj.youtube_id
+        return f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg" if video_id else None
 
 
 class CredentialSerializer(serializers.ModelSerializer):

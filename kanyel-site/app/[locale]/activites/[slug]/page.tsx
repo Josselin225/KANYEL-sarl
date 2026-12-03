@@ -7,8 +7,10 @@ import Footer from "@/components/Footer";
 import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 import PropertiesGrid from "@/components/PropertiesGrid";
 import FAQAccordion from "@/components/FAQAccordion";
+import DepartmentVideos from "@/components/DepartmentVideos";
 import {
   getDepartmentImages,
+  getDepartmentVideos,
   getDepartments,
   getFAQs,
   getPropertyImages,
@@ -44,10 +46,11 @@ export default async function DepartmentDetailPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  const [departments, settings, images, allFaqs] = await Promise.all([
+  const [departments, settings, images, videos, allFaqs] = await Promise.all([
     getDepartments(),
     getSettings(),
     getDepartmentImages(slug),
+    getDepartmentVideos(slug),
     getFAQs(),
   ]);
   const faqs = allFaqs.filter((f) => f.department === slug);
@@ -58,6 +61,7 @@ export default async function DepartmentDetailPage({
   const t = await getTranslations({ locale, namespace: "departmentDetail" });
   const tGallery = await getTranslations({ locale, namespace: "departmentGallery" });
   const tFaq = await getTranslations({ locale, namespace: "faq" });
+  const tVideos = await getTranslations({ locale, namespace: "departmentVideos" });
 
   const properties = department.has_property_listing ? await getProperties() : [];
   const propertyImages = department.has_property_listing ? await getPropertyImages() : [];
@@ -123,6 +127,22 @@ export default async function DepartmentDetailPage({
                   );
                 })}
               </RevealGroup>
+            </div>
+          </section>
+        )}
+
+        {videos.length > 0 && (
+          <section className={`${images.length > 0 ? "bg-bg" : "bg-bg-alt"} py-16 sm:py-20`}>
+            <div className="mx-auto max-w-6xl px-5 sm:px-8">
+              <Reveal className="mx-auto max-w-xl text-center">
+                <span className="inline-flex items-center gap-2 rounded-full bg-gold-soft px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-gold-dark">
+                  {tVideos("kicker")}
+                </span>
+                <h2 className="mt-4 font-display text-2xl font-semibold text-navy sm:text-3xl">
+                  {tVideos("title")}
+                </h2>
+              </Reveal>
+              <DepartmentVideos videos={videos} locale={locale as Locale} />
             </div>
           </section>
         )}

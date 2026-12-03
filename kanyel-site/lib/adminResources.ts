@@ -104,6 +104,37 @@ export const DEPARTMENT_IMAGES_RESOURCE: ResourceConfig = {
   ],
 };
 
+export const DEPARTMENT_VIDEOS_RESOURCE: ResourceConfig = {
+  key: "department-videos",
+  label: "Vidéos des activités",
+  idField: "id",
+  titleField: "department",
+  subtitleField: "title_fr",
+  imageField: "thumbnail",
+  fields: [
+    {
+      name: "department",
+      label: "Activité",
+      type: "relation",
+      relatedResource: "departments",
+      relatedValueField: "slug",
+      relatedLabelField: "title_fr",
+      required: true,
+    },
+    { name: "order", label: "Ordre", type: "number" },
+    {
+      name: "url",
+      label: "Lien YouTube",
+      type: "text",
+      required: true,
+      help: "Copiez le lien de la vidéo depuis YouTube (bouton « Partager »), ex. https://youtu.be/XXXXXXXXXXX",
+    },
+    { name: "title_fr", label: "Titre (français)", type: "text" },
+    { name: "title_en", label: "Titre (anglais)", type: "text" },
+    { name: "is_published", label: "Publié", type: "boolean" },
+  ],
+};
+
 export const PROPERTIES_RESOURCE: ResourceConfig = {
   key: "properties",
   label: "Biens immobiliers",

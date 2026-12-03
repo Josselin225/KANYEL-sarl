@@ -81,6 +81,18 @@ export interface ApiDepartmentImage {
   is_published: boolean;
 }
 
+export interface ApiDepartmentVideo {
+  id: number;
+  department: string;
+  order: number;
+  url: string;
+  youtube_id: string | null;
+  thumbnail: string | null;
+  title_fr: string;
+  title_en: string;
+  is_published: boolean;
+}
+
 export interface ApiCredential {
   id: number;
   order: number;
@@ -273,6 +285,11 @@ export async function getJobOffers(): Promise<ApiJobOffer[]> {
 export async function getDepartmentImages(slug: string): Promise<ApiDepartmentImage[]> {
   const all = await safeFetchJson<ApiDepartmentImage[]>(`${API_URL}/api/department-images/`, []);
   return all.filter((img) => img.department === slug);
+}
+
+export async function getDepartmentVideos(slug: string): Promise<ApiDepartmentVideo[]> {
+  const all = await safeFetchJson<ApiDepartmentVideo[]>(`${API_URL}/api/department-videos/`, []);
+  return all.filter((video) => video.department === slug && video.youtube_id);
 }
 
 export async function getRealisations(): Promise<ApiRealisation[]> {

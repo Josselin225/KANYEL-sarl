@@ -10,6 +10,7 @@ const ICON_PATHS: Record<string, React.ReactNode> = {
   badge: <path d="M12 2 4 5v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V5l-8-3Zm0 5 2.3 4.6 5.1.7-3.7 3.6.9 5.1L12 18.5l-4.6 2.5.9-5.1-3.7-3.6 5.1-.7L12 7Z" />,
   handshake: <path d="m2 12 4-4 4 2 4-4 4 4 4-2M6 10l4 4 3-3 4 4M9 17l2 2 2-2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />,
   image: <path d="M4 5h16v14H4V5Zm2 12 4-5 3 3 3-4 4 6H6Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />,
+  video: <path d="M3 6h12v12H3V6Zm12 4.5 6-3.5v10l-6-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />,
   gallery: <path d="M3 7h13v11H3V7Zm0 0 3-3h9l3 3M8 12l2.5 3 2-2 3.5 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />,
   mail: <path d="M3 5h18v14H3V5Zm1 1.5L12 13l8-6.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />,
   briefcase: <path d="M4 8h16v11H4V8Zm4 0V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M4 13h16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />,

@@ -1,6 +1,8 @@
 import os
+import re
 import uuid
 import zipfile
+from urllib.parse import parse_qs, urlparse
 
 from django.core.exceptions import ValidationError
 
@@ -76,3 +78,39 @@ def cv_upload_path(instance, filename):
 
 def cover_letter_upload_path(instance, filename):
     return _random_upload_path("applications/cover_letters", filename)
+
+
+# Liens YouTube acceptés : youtube.com/watch?v=ID, youtu.be/ID, youtube.com/shorts/ID,
+# youtube.com/embed/ID, youtube.com/live/ID et youtube-nocookie.com/embed/ID.
+_YOUTUBE_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
+_YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com",
+                  "youtu.be", "www.youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com"}
+
+
+def extract_youtube_id(url):
+    """Renvoie l'identifiant (11 caractères) d'une vidéo YouTube, ou None si le lien n'en est pas un."""
+    try:
+        parsed = urlparse((url or "").strip())
+    except ValueError:
+        return None
+    if parsed.scheme not in ("http", "https") or (parsed.hostname or "").lower() not in _YOUTUBE_HOSTS:
+        return None
+    host = parsed.hostname.lower()
+    parts = [p for p in parsed.path.split("/") if p]
+    if host.endswith("youtu.be"):
+        candidate = parts[0] if parts else ""
+    elif parts[:1] == ["watch"]:
+        candidate = (parse_qs(parsed.query).get("v") or [""])[0]
+    elif len(parts) >= 2 and parts[0] in ("shorts", "embed", "live", "v"):
+        candidate = parts[1]
+    else:
+        candidate = ""
+    return candidate if _YOUTUBE_ID.match(candidate) else None
+
+
+def validate_youtube_url(url):
+    if not extract_youtube_id(url):
+        raise ValidationError(
+            "Lien YouTube invalide. Exemple accepté : https://www.youtube.com/watch?v=XXXXXXXXXXX "
+            "ou https://youtu.be/XXXXXXXXXXX"
+        )

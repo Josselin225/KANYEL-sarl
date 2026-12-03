@@ -134,6 +134,12 @@
     "kicker": "En images",
     "title": "Ce métier en photos"
   },
+  "departmentVideos": {
+    "kicker": "En vidéo",
+    "title": "Nos activités en vidéo",
+    "play": "Lire la vidéo",
+    "watchOnYoutube": "Voir sur YouTube"
+  },
   "partners": {
     "kicker": "Ils nous font confiance",
     "title": "Nos partenaires"

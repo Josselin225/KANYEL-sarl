@@ -9,6 +9,7 @@ from .views import (
     ContactMessageCreateView,
     CredentialViewSet,
     DepartmentImageViewSet,
+    DepartmentVideoViewSet,
     DepartmentViewSet,
     FAQViewSet,
     GalleryItemViewSet,
@@ -49,6 +50,7 @@ router.register("messages", ContactMessageAdminViewSet, basename="message-admin"
 router.register("stats", StatViewSet, basename="stat")
 router.register("partners", PartnerViewSet, basename="partner")
 router.register("department-images", DepartmentImageViewSet, basename="department-image")
+router.register("department-videos", DepartmentVideoViewSet, basename="department-video")
 router.register("jobs", JobOfferViewSet, basename="job-offer")
 router.register("job-applications", JobApplicationAdminViewSet, basename="job-application-admin")
 router.register("realisations", RealisationViewSet, basename="realisation")

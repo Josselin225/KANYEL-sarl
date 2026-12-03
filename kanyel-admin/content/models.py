@@ -10,6 +10,8 @@ from .validators import (
     validate_document_content,
     validate_document_size,
     validate_image_size,
+    validate_youtube_url,
+    extract_youtube_id,
 )
 
 
@@ -181,6 +183,37 @@ class DepartmentImage(CompressImagesMixin, models.Model):
 
     def __str__(self):
         return f"{self.department.title_fr} — #{self.order}"
+
+
+class DepartmentVideo(models.Model):
+    """Une vidéo YouTube affichée dans la section « En vidéo » de la page d'une activité.
+
+    Seul le lien est stocké : la vidéo reste hébergée par YouTube, ce qui
+    n'alourdit ni le serveur ni la bande passante du site."""
+
+    department = models.ForeignKey(
+        Department, related_name="videos", on_delete=models.CASCADE, verbose_name="Activité",
+    )
+    order = models.PositiveIntegerField("Ordre", default=0)
+    url = models.URLField(
+        "Lien YouTube", max_length=300, validators=[validate_youtube_url],
+        help_text="Ex. https://www.youtube.com/watch?v=XXXXXXXXXXX ou https://youtu.be/XXXXXXXXXXX",
+    )
+    title_fr = models.CharField("Titre (français)", max_length=200, blank=True)
+    title_en = models.CharField("Titre (anglais)", max_length=200, blank=True)
+    is_published = models.BooleanField("Publié", default=True)
+
+    class Meta:
+        ordering = ["department", "order", "id"]
+        verbose_name = "Vidéo (activité)"
+        verbose_name_plural = "Vidéos (activités)"
+
+    @property
+    def youtube_id(self):
+        return extract_youtube_id(self.url)
+
+    def __str__(self):
+        return f"{self.department.title_fr} — {self.title_fr or self.url}"
 
 
 class Credential(models.Model):

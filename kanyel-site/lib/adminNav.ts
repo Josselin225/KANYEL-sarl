@@ -25,6 +25,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { href: "/admin/departments", label: "Activités", icon: "layers", roles: ["full"] },
       { href: "/admin/department-images", label: "Galerie des activités", icon: "gallery", roles: ["full"] },
+      { href: "/admin/department-videos", label: "Vidéos des activités", icon: "video", roles: ["full"] },
     ],
   },
   {
