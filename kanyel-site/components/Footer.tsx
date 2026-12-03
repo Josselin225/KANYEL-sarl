@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import Logo from "./Logo";
 import LogoWatermark from "./LogoWatermark";
 import SocialLinks from "./SocialLinks";
-import { buildWhatsAppUrl, pick, type ApiDepartment, type ApiSiteSettings, type Locale } from "@/lib/api";
+import { buildWhatsAppUrl, mapQueryFor, pick, type ApiDepartment, type ApiSiteSettings, type Locale } from "@/lib/api";
 
 function IconLock() {
   return (
@@ -54,10 +54,7 @@ export default async function Footer({
   const whatsapp = settings?.whatsapp_number;
   const whatsappHref = whatsapp ? buildWhatsAppUrl(whatsapp, t("whatsappMessage")) : null;
 
-  const mapQuery =
-    settings?.latitude != null && settings?.longitude != null
-      ? `${settings.latitude},${settings.longitude}`
-      : address;
+  const mapQuery = mapQueryFor(settings, address);
   const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=15&output=embed`;
 
   const quickLinks = [

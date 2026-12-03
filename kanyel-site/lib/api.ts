@@ -25,6 +25,7 @@ export interface ApiSiteSettings {
   address_en: string;
   latitude: string | number | null;
   longitude: string | number | null;
+  map_place_name?: string;
   phone_1: string;
   phone_2: string;
   phone_3: string;
@@ -469,4 +470,17 @@ export function pick<T extends object>(
 
 export function buildWhatsAppUrl(phone: string, message: string): string {
   return `https://wa.me/${phone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(message)}`;
+}
+
+/**
+ * Recherche envoyée à Google Maps pour la carte : le nom du lieu (fiche Google
+ * de l'entreprise) en priorité, puis les coordonnées GPS, puis l'adresse texte.
+ */
+export function mapQueryFor(settings: ApiSiteSettings | null | undefined, address: string): string {
+  const name = settings?.map_place_name?.trim();
+  if (name) return name;
+  if (settings?.latitude != null && settings?.longitude != null) {
+    return `${settings.latitude},${settings.longitude}`;
+  }
+  return address;
 }

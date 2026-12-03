@@ -45,6 +45,11 @@ class SiteSettings(CompressImagesMixin, models.Model):
         "Longitude", max_digits=9, decimal_places=6, blank=True, null=True,
         help_text="Coordonnée GPS pour positionner précisément la carte, ex. -5.289400. Laisser vide pour utiliser l'adresse texte.",
     )
+    map_place_name = models.CharField(
+        "Nom du lieu sur la carte", max_length=255, blank=True,
+        help_text="Nom de l'entreprise tel qu'il apparaît sur Google Maps, ex. « Société KANYEL ». "
+        "Prioritaire sur les coordonnées GPS et l'adresse pour placer la carte.",
+    )
     phone_1 = models.CharField("Téléphone 1", max_length=50, blank=True)
     phone_2 = models.CharField("Téléphone 2", max_length=50, blank=True)
     phone_3 = models.CharField("Téléphone 3", max_length=50, blank=True)

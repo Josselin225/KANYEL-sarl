@@ -5,7 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { Reveal } from "./Reveal";
-import { pick, type ApiSiteSettings, type Locale } from "@/lib/api";
+import { mapQueryFor, pick, type ApiSiteSettings, type Locale } from "@/lib/api";
 
 import btp from "@/public/images/gallery/btp.jpg";
 
@@ -73,10 +73,7 @@ export default function Contact({ settings }: { settings: ApiSiteSettings | null
 
   const contactEmail = settings?.email_main || FALLBACK_EMAIL;
   const address = pick(settings, "address", locale) || t("address");
-  const mapQuery =
-    settings?.latitude != null && settings?.longitude != null
-      ? `${settings.latitude},${settings.longitude}`
-      : address;
+  const mapQuery = mapQueryFor(settings, address);
   const phones = [settings?.phone_1, settings?.phone_2, settings?.phone_3].filter(
     (p): p is string => Boolean(p)
   );

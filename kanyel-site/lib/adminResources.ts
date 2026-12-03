@@ -510,6 +510,12 @@ export const SETTINGS_FIELDS: { title: string; fields: FieldConfig[] }[] = [
         type: "number",
         help: "Coordonnée GPS, ex. -5.289400. Laisser vide pour positionner la carte à partir de l'adresse texte.",
       },
+      {
+        name: "map_place_name",
+        label: "Nom du lieu sur la carte",
+        type: "text",
+        help: "Nom de l'entreprise tel qu'il apparaît sur Google Maps (ex. Société KANYEL). S'il est rempli, la carte affiche ce lieu et son nom, à la place des coordonnées GPS.",
+      },
       { name: "phone_1", label: "Téléphone 1", type: "text" },
       { name: "phone_2", label: "Téléphone 2", type: "text" },
       { name: "phone_3", label: "Téléphone 3", type: "text" },
