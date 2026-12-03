@@ -134,11 +134,17 @@
     "kicker": "In pictures",
     "title": "This trade in photos"
   },
-  "departmentVideos": {
+  "videos": {
     "kicker": "On video",
-    "title": "Our work on video",
     "play": "Play video",
-    "watchOnYoutube": "Watch on YouTube"
+    "watchOnYoutube": "Watch on YouTube",
+    "title": {
+      "home": "KANYEL SARL on video",
+      "department": "Our work on video",
+      "realisation": "The project on video",
+      "article": "On video",
+      "property": "Video tour"
+    }
   },
   "partners": {
     "kicker": "Trusted by",

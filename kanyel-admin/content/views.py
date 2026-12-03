@@ -25,7 +25,7 @@ from .models import (
     Credential,
     Department,
     DepartmentImage,
-    DepartmentVideo,
+    Video,
     FAQ,
     GalleryItem,
     JobApplication,
@@ -54,7 +54,7 @@ from .serializers import (
     ContactMessageSerializer,
     CredentialSerializer,
     DepartmentImageSerializer,
-    DepartmentVideoSerializer,
+    VideoSerializer,
     DepartmentSerializer,
     FAQSerializer,
     GalleryItemSerializer,
@@ -207,14 +207,14 @@ class DepartmentImageViewSet(AuditLogMixin, viewsets.ModelViewSet):
         return DepartmentImage.objects.filter(is_published=True)
 
 
-class DepartmentVideoViewSet(AuditLogMixin, viewsets.ModelViewSet):
-    resource_key = "department-videos"
-    queryset = DepartmentVideo.objects.all()
-    serializer_class = DepartmentVideoSerializer
+class VideoViewSet(AuditLogMixin, viewsets.ModelViewSet):
+    resource_key = "videos"
+    queryset = Video.objects.all()
+    serializer_class = VideoSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, DenyReceptionRole]
 
     def get_queryset(self):
-        qs = DepartmentVideo.objects.select_related("department")
+        qs = Video.objects.select_related("department", "realisation", "article", "property")
         if self.request.user and self.request.user.is_authenticated:
             return qs
         return qs.filter(is_published=True)

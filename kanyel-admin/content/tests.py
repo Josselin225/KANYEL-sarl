@@ -246,12 +246,17 @@ class BackupEncryptionTests(TestCase):
         self.assertEqual(len(base64.urlsafe_b64decode(generate_key())), 32)
 
 
-class DepartmentVideoTests(BaseApiTestCase):
+class VideoTests(BaseApiTestCase):
+    YT = "https://youtu.be/dQw4w9WgXcQ"
+
     def setUp(self):
         super().setUp()
-        from .models import Department
+        from .models import Article, Department, Property, Realisation
 
         self.department = Department.objects.create(slug="lotissement-test", title_fr="Lotissement", title_en="Plots")
+        self.realisation = Realisation.objects.create(title_fr="Chantier test", title_en="Test site")
+        self.article = Article.objects.create(title_fr="Inauguration", title_en="Opening")
+        self.property = Property.objects.create(title_fr="Villa test", title_en="Test villa")
 
     def test_youtube_link_formats(self):
         from .validators import extract_youtube_id
@@ -278,33 +283,54 @@ class DepartmentVideoTests(BaseApiTestCase):
             with self.subTest(url=url):
                 self.assertIsNone(extract_youtube_id(url))
 
-    def test_admin_creates_video_and_public_sees_it(self):
+    def test_every_section(self):
         self.make_admin()
         self.authenticate()
-        response = self.client.post("/api/department-videos/", {
-            "department": "lotissement-test", "url": "https://youtu.be/dQw4w9WgXcQ",
-            "title_fr": "Visite du chantier", "title_en": "Site tour",
-        }, format="json")
-        self.assertEqual(response.status_code, 201, response.content)
-        self.assertEqual(response.json()["youtube_id"], "dQw4w9WgXcQ")
+        cases = [
+            ({"section": "home"}, "Page d'accueil"),
+            ({"section": "department", "department": "lotissement-test"}, "Activité : Lotissement"),
+            ({"section": "realisation", "realisation": self.realisation.pk}, "Réalisation : Chantier test"),
+            ({"section": "article", "article": self.article.slug}, "Actualité : Inauguration"),
+            ({"section": "property", "property": self.property.pk}, "Bien immobilier : Villa test"),
+        ]
+        for extra, label in cases:
+            with self.subTest(section=extra["section"]):
+                response = self.client.post("/api/videos/", {"url": self.YT, **extra}, format="json")
+                self.assertEqual(response.status_code, 201, response.content)
+                self.assertEqual(response.json()["target_label"], label)
+                self.assertEqual(response.json()["youtube_id"], "dQw4w9WgXcQ")
         self.client.credentials()
-        public = self.client.get("/api/department-videos/").json()
-        self.assertEqual([v["youtube_id"] for v in public], ["dQw4w9WgXcQ"])
+        self.assertEqual(len(self.client.get("/api/videos/").json()), 5)
+
+    def test_target_required_and_other_targets_cleared(self):
+        self.make_admin()
+        self.authenticate()
+        response = self.client.post("/api/videos/", {"url": self.YT, "section": "realisation"}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("realisation", response.json())
+        # Une vidéo d'accueil ne garde pas d'activité rattachée par erreur.
+        response = self.client.post("/api/videos/", {
+            "url": self.YT, "section": "home", "department": "lotissement-test",
+        }, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertIsNone(response.json()["department"])
 
     def test_invalid_link_rejected(self):
         self.make_admin()
         self.authenticate()
-        response = self.client.post("/api/department-videos/", {
-            "department": "lotissement-test", "url": "https://vimeo.com/123456",
-        }, format="json")
+        response = self.client.post("/api/videos/", {"url": "https://vimeo.com/123456", "section": "home"}, format="json")
         self.assertEqual(response.status_code, 400)
 
     def test_unpublished_hidden_and_anonymous_cannot_write(self):
-        from .models import DepartmentVideo
+        from .models import Video
 
-        DepartmentVideo.objects.create(department=self.department, url="https://youtu.be/dQw4w9WgXcQ", is_published=False)
-        self.assertEqual(self.client.get("/api/department-videos/").json(), [])
-        response = self.client.post("/api/department-videos/", {
-            "department": "lotissement-test", "url": "https://youtu.be/dQw4w9WgXcQ",
-        }, format="json")
+        Video.objects.create(section="home", url=self.YT, is_published=False)
+        self.assertEqual(self.client.get("/api/videos/").json(), [])
+        response = self.client.post("/api/videos/", {"url": self.YT, "section": "home"}, format="json")
         self.assertEqual(response.status_code, 401)
+
+    def test_reception_role_cannot_manage_videos(self):
+        self.make_admin("accueil", role=AdminProfile.ROLE_RECEPTION)
+        self.authenticate("accueil")
+        response = self.client.post("/api/videos/", {"url": self.YT, "section": "home"}, format="json")
+        self.assertEqual(response.status_code, 403)

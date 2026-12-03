@@ -12,7 +12,7 @@ from .models import (
     Credential,
     Department,
     DepartmentImage,
-    DepartmentVideo,
+    Video,
     FAQ,
     GalleryItem,
     JobApplication,
@@ -58,22 +58,48 @@ class DepartmentImageSerializer(serializers.ModelSerializer):
         fields = ["id", "department", "order", "image", "caption_fr", "caption_en", "is_published"]
 
 
-class DepartmentVideoSerializer(serializers.ModelSerializer):
-    department = serializers.SlugRelatedField(slug_field="slug", queryset=Department.objects.all())
+class VideoSerializer(serializers.ModelSerializer):
+    department = serializers.SlugRelatedField(
+        slug_field="slug", queryset=Department.objects.all(), allow_null=True, required=False,
+    )
+    realisation = serializers.PrimaryKeyRelatedField(
+        queryset=Realisation.objects.all(), allow_null=True, required=False,
+    )
+    article = serializers.SlugRelatedField(
+        slug_field="slug", queryset=Article.objects.all(), allow_null=True, required=False,
+    )
+    property = serializers.PrimaryKeyRelatedField(
+        queryset=Property.objects.all(), allow_null=True, required=False,
+    )
     youtube_id = serializers.CharField(read_only=True)
+    target_label = serializers.CharField(read_only=True)
     # Miniature servie par YouTube, affichée avant le lancement de la lecture.
     thumbnail = serializers.SerializerMethodField()
 
     class Meta:
-        model = DepartmentVideo
+        model = Video
         fields = [
-            "id", "department", "order", "url", "youtube_id", "thumbnail",
-            "title_fr", "title_en", "is_published",
+            "id", "section", "department", "realisation", "article", "property", "target_label",
+            "order", "url", "youtube_id", "thumbnail", "title_fr", "title_en", "is_published",
         ]
 
     def get_thumbnail(self, obj):
         video_id = obj.youtube_id
         return f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg" if video_id else None
+
+    def validate(self, attrs):
+        section = attrs.get("section", getattr(self.instance, "section", Video.SECTION_DEPARTMENT))
+        target_field = Video.TARGET_FIELDS.get(section)
+        if target_field:
+            target = attrs.get(target_field, getattr(self.instance, target_field, None))
+            if target is None:
+                label = Video._meta.get_field(target_field).verbose_name
+                raise serializers.ValidationError({target_field: f"Choisissez l'élément concerné ({label})."})
+        # Une vidéo n'est rattachée qu'à un seul emplacement : on vide les autres.
+        for field in Video.TARGET_FIELDS.values():
+            if field != target_field:
+                attrs[field] = None
+        return attrs
 
 
 class CredentialSerializer(serializers.ModelSerializer):

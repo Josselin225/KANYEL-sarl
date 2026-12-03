@@ -1,3 +1,5 @@
+import builtins
+
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.db import models
@@ -185,14 +187,49 @@ class DepartmentImage(CompressImagesMixin, models.Model):
         return f"{self.department.title_fr} — #{self.order}"
 
 
-class DepartmentVideo(models.Model):
-    """Une vidéo YouTube affichée dans la section « En vidéo » de la page d'une activité.
+class Video(models.Model):
+    """Une vidéo YouTube affichée dans une section « En vidéo » du site : page
+    d'accueil, page d'une activité, d'une réalisation, d'une actualité ou d'un bien.
 
     Seul le lien est stocké : la vidéo reste hébergée par YouTube, ce qui
     n'alourdit ni le serveur ni la bande passante du site."""
 
+    SECTION_HOME = "home"
+    SECTION_DEPARTMENT = "department"
+    SECTION_REALISATION = "realisation"
+    SECTION_ARTICLE = "article"
+    SECTION_PROPERTY = "property"
+    SECTION_CHOICES = [
+        (SECTION_HOME, "Page d'accueil"),
+        (SECTION_DEPARTMENT, "Activité"),
+        (SECTION_REALISATION, "Réalisation"),
+        (SECTION_ARTICLE, "Actualité"),
+        (SECTION_PROPERTY, "Bien immobilier"),
+    ]
+    # Pour chaque section, le champ qui désigne l'élément concerné (aucun pour l'accueil).
+    TARGET_FIELDS = {
+        SECTION_DEPARTMENT: "department",
+        SECTION_REALISATION: "realisation",
+        SECTION_ARTICLE: "article",
+        SECTION_PROPERTY: "property",
+    }
+
+    section = models.CharField("Section", max_length=20, choices=SECTION_CHOICES, default=SECTION_DEPARTMENT)
     department = models.ForeignKey(
         Department, related_name="videos", on_delete=models.CASCADE, verbose_name="Activité",
+        null=True, blank=True,
+    )
+    realisation = models.ForeignKey(
+        "Realisation", related_name="videos", on_delete=models.CASCADE, verbose_name="Réalisation",
+        null=True, blank=True,
+    )
+    article = models.ForeignKey(
+        "Article", related_name="videos", on_delete=models.CASCADE, verbose_name="Actualité",
+        null=True, blank=True,
+    )
+    property = models.ForeignKey(
+        "Property", related_name="videos", on_delete=models.CASCADE, verbose_name="Bien immobilier",
+        null=True, blank=True,
     )
     order = models.PositiveIntegerField("Ordre", default=0)
     url = models.URLField(
@@ -204,16 +241,30 @@ class DepartmentVideo(models.Model):
     is_published = models.BooleanField("Publié", default=True)
 
     class Meta:
-        ordering = ["department", "order", "id"]
-        verbose_name = "Vidéo (activité)"
-        verbose_name_plural = "Vidéos (activités)"
+        ordering = ["section", "order", "id"]
+        verbose_name = "Vidéo"
+        verbose_name_plural = "Vidéos"
 
-    @property
+    # « builtins.property » : le champ `property` ci-dessus masque le mot-clé Python.
+    @builtins.property
     def youtube_id(self):
         return extract_youtube_id(self.url)
 
+    @builtins.property
+    def target(self):
+        """L'élément auquel la vidéo est rattachée (None pour la page d'accueil)."""
+        field = self.TARGET_FIELDS.get(self.section)
+        return getattr(self, field) if field else None
+
+    @builtins.property
+    def target_label(self):
+        """Libellé lisible de l'emplacement, ex. « Activité : Lotissement & Aménagement »."""
+        section = self.get_section_display()
+        target = self.target
+        return f"{section} : {target.title_fr}" if target is not None else section
+
     def __str__(self):
-        return f"{self.department.title_fr} — {self.title_fr or self.url}"
+        return f"{self.target_label} — {self.title_fr or self.url}"
 
 
 class Credential(models.Model):

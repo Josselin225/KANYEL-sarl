@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import type { ApiDepartmentVideo, Locale } from "@/lib/api";
-import { RevealGroup, RevealItem } from "@/components/Reveal";
+import type { ApiVideo, Locale } from "@/lib/api";
+import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
+
+export type VideoSectionKind = "home" | "department" | "realisation" | "article" | "property";
 
 function IconPlay() {
   return (
@@ -18,8 +20,8 @@ function IconPlay() {
  * Le lecteur YouTube (lourd, et qui dépose des cookies) n'est chargé qu'au
  * clic, en mode confidentialité renforcée (youtube-nocookie.com).
  */
-function VideoCard({ video, locale }: { video: ApiDepartmentVideo; locale: Locale }) {
-  const t = useTranslations("departmentVideos");
+function VideoCard({ video, locale }: { video: ApiVideo; locale: Locale }) {
+  const t = useTranslations("videos");
   const [playing, setPlaying] = useState(false);
   const title = (locale === "en" ? video.title_en : video.title_fr) || video.title_fr || video.title_en;
   const id = video.youtube_id;
@@ -80,12 +82,39 @@ function VideoCard({ video, locale }: { video: ApiDepartmentVideo; locale: Local
   );
 }
 
-export default function DepartmentVideos({ videos, locale }: { videos: ApiDepartmentVideo[]; locale: Locale }) {
+/**
+ * Section « En vidéo » réutilisée sur l'accueil et les pages d'activité, de
+ * réalisation, d'actualité et de bien. N'affiche rien s'il n'y a aucune vidéo.
+ */
+export default function VideoSection({
+  videos,
+  locale,
+  kind,
+  className = "bg-bg",
+}: {
+  videos: ApiVideo[];
+  locale: Locale;
+  kind: VideoSectionKind;
+  className?: string;
+}) {
+  const t = useTranslations("videos");
+  if (videos.length === 0) return null;
+
   return (
-    <RevealGroup className={`mt-10 grid gap-6 ${videos.length > 1 ? "md:grid-cols-2" : "mx-auto max-w-3xl"}`}>
-      {videos.map((video) => (
-        <VideoCard key={video.id} video={video} locale={locale} />
-      ))}
-    </RevealGroup>
+    <section className={`${className} py-16 sm:py-20`}>
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <Reveal className="mx-auto max-w-xl text-center">
+          <span className="inline-flex items-center gap-2 rounded-full bg-gold-soft px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-gold-dark">
+            {t("kicker")}
+          </span>
+          <h2 className="mt-4 font-display text-2xl font-semibold text-navy sm:text-3xl">{t(`title.${kind}`)}</h2>
+        </Reveal>
+        <RevealGroup className={`mt-10 grid gap-6 ${videos.length > 1 ? "md:grid-cols-2" : "mx-auto max-w-3xl"}`}>
+          {videos.map((video) => (
+            <VideoCard key={video.id} video={video} locale={locale} />
+          ))}
+        </RevealGroup>
+      </div>
+    </section>
   );
 }

@@ -81,9 +81,14 @@ export interface ApiDepartmentImage {
   is_published: boolean;
 }
 
-export interface ApiDepartmentVideo {
+export interface ApiVideo {
   id: number;
-  department: string;
+  section: "home" | "department" | "realisation" | "article" | "property";
+  department: string | null;
+  realisation: number | null;
+  article: string | null;
+  property: number | null;
+  target_label: string;
   order: number;
   url: string;
   youtube_id: string | null;
@@ -287,9 +292,19 @@ export async function getDepartmentImages(slug: string): Promise<ApiDepartmentIm
   return all.filter((img) => img.department === slug);
 }
 
-export async function getDepartmentVideos(slug: string): Promise<ApiDepartmentVideo[]> {
-  const all = await safeFetchJson<ApiDepartmentVideo[]>(`${API_URL}/api/department-videos/`, []);
-  return all.filter((video) => video.department === slug && video.youtube_id);
+/** Toutes les vidéos publiées et valides ; filtrer ensuite avec videosFor(). */
+export async function getVideos(): Promise<ApiVideo[]> {
+  const all = await safeFetchJson<ApiVideo[]>(`${API_URL}/api/videos/`, []);
+  return all.filter((video) => video.youtube_id).sort((x, y) => x.order - y.order || x.id - y.id);
+}
+
+/** Les vidéos d'une section, ex. videosFor(videos, "realisation", 3). */
+export function videosFor(videos: ApiVideo[], section: ApiVideo["section"], target?: string | number): ApiVideo[] {
+  return videos.filter((video) => {
+    if (video.section !== section) return false;
+    if (section === "home") return true;
+    return String(video[section]) === String(target);
+  });
 }
 
 export async function getRealisations(): Promise<ApiRealisation[]> {

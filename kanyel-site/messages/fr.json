@@ -134,11 +134,17 @@
     "kicker": "En images",
     "title": "Ce métier en photos"
   },
-  "departmentVideos": {
+  "videos": {
     "kicker": "En vidéo",
-    "title": "Nos activités en vidéo",
     "play": "Lire la vidéo",
-    "watchOnYoutube": "Voir sur YouTube"
+    "watchOnYoutube": "Voir sur YouTube",
+    "title": {
+      "home": "KANYEL SARL en vidéo",
+      "department": "Nos activités en vidéo",
+      "realisation": "Le projet en vidéo",
+      "article": "En vidéo",
+      "property": "Visite en vidéo"
+    }
   },
   "partners": {
     "kicker": "Ils nous font confiance",

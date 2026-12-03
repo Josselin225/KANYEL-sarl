@@ -12,9 +12,12 @@ import {
   getRealisationImages,
   getRealisations,
   getSettings,
+  getVideos,
   pick,
+  videosFor,
   type Locale,
 } from "@/lib/api";
+import VideoSection from "@/components/VideoSection";
 import { pageMetadata } from "@/lib/seo";
 
 async function findRealisation(id: string) {
@@ -46,11 +49,12 @@ export default async function RealisationDetailPage({
   params: Promise<{ locale: string; id: string }>;
 }) {
   const { locale, id } = await params;
-  const [settings, departments, realisation, allImages] = await Promise.all([
+  const [settings, departments, realisation, allImages, videos] = await Promise.all([
     getSettings(),
     getDepartments(),
     findRealisation(id),
     getRealisationImages(),
+    getVideos(),
   ]);
 
   if (!realisation) notFound();
@@ -135,6 +139,13 @@ export default async function RealisationDetailPage({
             />
           </div>
         </section>
+
+        <VideoSection
+          videos={videosFor(videos, "realisation", realisation.id)}
+          locale={locale as Locale}
+          kind="realisation"
+          className="bg-bg-alt"
+        />
       </main>
       <Footer settings={settings} departments={departments} locale={locale as Locale} />
     </>

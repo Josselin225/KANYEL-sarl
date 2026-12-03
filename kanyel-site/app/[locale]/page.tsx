@@ -2,7 +2,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Contact from "@/components/Contact";
 import MinimalHome from "@/components/concept3/MinimalHome";
-import { getSiteData, type Locale } from "@/lib/api";
+import VideoSection from "@/components/VideoSection";
+import { getSiteData, getVideos, videosFor, type Locale } from "@/lib/api";
 
 export default async function Home({
   params,
@@ -10,7 +11,7 @@ export default async function Home({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const data = await getSiteData();
+  const [data, videos] = await Promise.all([getSiteData(), getVideos()]);
 
   return (
     <>
@@ -26,6 +27,7 @@ export default async function Home({
         realisations={data.realisations}
         locale={locale as Locale}
       />
+      <VideoSection videos={videosFor(videos, "home")} locale={locale as Locale} kind="home" className="bg-bg-alt" />
       <Contact settings={data.settings} />
       <Footer settings={data.settings} departments={data.departments} locale={locale as Locale} />
     </>

@@ -19,6 +19,14 @@ export interface FieldConfig {
   relatedValueField?: string;
   /** Pour le type "relation" : champ utilisé comme libellé affiché de l'option, ex. "title_fr". */
   relatedLabelField?: string;
+  /** Affiche le champ uniquement si un autre champ du formulaire a la valeur donnée ; masqué, il est envoyé à null. */
+  visibleWhen?: { field: string; equals: string };
+}
+
+/** Indique si un champ doit être affiché compte tenu des valeurs actuelles du formulaire. */
+export function isFieldVisible(field: FieldConfig, form: Record<string, unknown>): boolean {
+  if (!field.visibleWhen) return true;
+  return String(form[field.visibleWhen.field] ?? "") === field.visibleWhen.equals;
 }
 
 export interface ResourceConfig {
@@ -104,14 +112,27 @@ export const DEPARTMENT_IMAGES_RESOURCE: ResourceConfig = {
   ],
 };
 
-export const DEPARTMENT_VIDEOS_RESOURCE: ResourceConfig = {
-  key: "department-videos",
-  label: "Vidéos des activités",
+export const VIDEOS_RESOURCE: ResourceConfig = {
+  key: "videos",
+  label: "Vidéos",
   idField: "id",
-  titleField: "department",
+  titleField: "target_label",
   subtitleField: "title_fr",
   imageField: "thumbnail",
   fields: [
+    {
+      name: "section",
+      label: "Où afficher la vidéo",
+      type: "select",
+      required: true,
+      options: [
+        { value: "home", label: "Page d'accueil" },
+        { value: "department", label: "Une activité" },
+        { value: "realisation", label: "Une réalisation" },
+        { value: "article", label: "Une actualité" },
+        { value: "property", label: "Un bien immobilier" },
+      ],
+    },
     {
       name: "department",
       label: "Activité",
@@ -120,6 +141,37 @@ export const DEPARTMENT_VIDEOS_RESOURCE: ResourceConfig = {
       relatedValueField: "slug",
       relatedLabelField: "title_fr",
       required: true,
+      visibleWhen: { field: "section", equals: "department" },
+    },
+    {
+      name: "realisation",
+      label: "Réalisation",
+      type: "relation",
+      relatedResource: "realisations",
+      relatedValueField: "id",
+      relatedLabelField: "title_fr",
+      required: true,
+      visibleWhen: { field: "section", equals: "realisation" },
+    },
+    {
+      name: "article",
+      label: "Actualité",
+      type: "relation",
+      relatedResource: "articles",
+      relatedValueField: "slug",
+      relatedLabelField: "title_fr",
+      required: true,
+      visibleWhen: { field: "section", equals: "article" },
+    },
+    {
+      name: "property",
+      label: "Bien immobilier",
+      type: "relation",
+      relatedResource: "properties",
+      relatedValueField: "id",
+      relatedLabelField: "title_fr",
+      required: true,
+      visibleWhen: { field: "section", equals: "property" },
     },
     { name: "order", label: "Ordre", type: "number" },
     {

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { adminApi, ApiError } from "@/lib/adminApi";
-import type { ResourceConfig } from "@/lib/adminResources";
+import { isFieldVisible, type ResourceConfig } from "@/lib/adminResources";
 import AdminField from "./AdminField";
 
 type Item = Record<string, any>;
@@ -98,6 +98,8 @@ export default function ResourceCrud({ resource }: { resource: ResourceConfig })
         const data: Record<string, unknown> = { ...form };
         for (const f of resource.fields) {
           if (f.type === "date" && !data[f.name]) delete data[f.name];
+          // Champ masqué (visibleWhen) : on l'envoie vide pour ne pas garder une ancienne valeur.
+          if (!isFieldVisible(f, form)) data[f.name] = null;
         }
         payload = data;
       }
@@ -301,7 +303,7 @@ export default function ResourceCrud({ resource }: { resource: ResourceConfig })
             </div>
 
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {resource.fields.map((f) => (
+              {resource.fields.filter((f) => isFieldVisible(f, form)).map((f) => (
                 <div key={f.name} className={f.type === "textarea" || f.type === "image" ? "sm:col-span-2" : ""}>
                   <AdminField
                     field={f}

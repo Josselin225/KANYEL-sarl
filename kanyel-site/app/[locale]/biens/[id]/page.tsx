@@ -12,9 +12,12 @@ import {
   getProperties,
   getPropertyImages,
   getSettings,
+  getVideos,
   pick,
+  videosFor,
   type Locale,
 } from "@/lib/api";
+import VideoSection from "@/components/VideoSection";
 import { pageMetadata } from "@/lib/seo";
 
 const T_KEYS = ["requestVisit", "back", "galleryTitle", "priceOnRequest", "villa", "appartement", "terrain", "bureau_commerce", "immeuble"];
@@ -48,11 +51,12 @@ export default async function PropertyDetailPage({
   params: Promise<{ locale: string; id: string }>;
 }) {
   const { locale, id } = await params;
-  const [settings, departments, property, allImages] = await Promise.all([
+  const [settings, departments, property, allImages, videos] = await Promise.all([
     getSettings(),
     getDepartments(),
     findProperty(id),
     getPropertyImages(),
+    getVideos(),
   ]);
 
   if (!property) notFound();
@@ -101,6 +105,13 @@ export default async function PropertyDetailPage({
             <PropertyDetailClient property={property} images={images} locale={locale as Locale} t={strings} />
           </div>
         </section>
+
+        <VideoSection
+          videos={videosFor(videos, "property", property.id)}
+          locale={locale as Locale}
+          kind="property"
+          className="bg-bg-alt"
+        />
       </main>
       <Footer settings={settings} departments={departments} locale={locale as Locale} />
     </>

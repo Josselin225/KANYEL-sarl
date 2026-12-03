@@ -7,7 +7,8 @@ import Footer from "@/components/Footer";
 import { Reveal } from "@/components/Reveal";
 import ShareButtons from "@/components/ShareButtons";
 import ArticleJsonLd from "@/components/ArticleJsonLd";
-import { getArticles, getDepartments, getSettings, pick, SITE_URL, type Locale } from "@/lib/api";
+import { getArticles, getDepartments, getSettings, getVideos, pick, SITE_URL, videosFor, type Locale } from "@/lib/api";
+import VideoSection from "@/components/VideoSection";
 import { pageMetadata } from "@/lib/seo";
 
 function formatDate(dateStr: string, locale: Locale) {
@@ -43,10 +44,11 @@ export default async function ArticleDetailPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  const [settings, departments, articles] = await Promise.all([
+  const [settings, departments, articles, videos] = await Promise.all([
     getSettings(),
     getDepartments(),
     getArticles(),
+    getVideos(),
   ]);
 
   const article = articles.find((a) => a.slug === slug);
@@ -96,6 +98,13 @@ export default async function ArticleDetailPage({
             </div>
           </div>
         </section>
+
+        <VideoSection
+          videos={videosFor(videos, "article", article.slug)}
+          locale={locale as Locale}
+          kind="article"
+          className="bg-bg-alt"
+        />
       </main>
       <Footer settings={settings} departments={departments} locale={locale as Locale} />
     </>

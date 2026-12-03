@@ -18,7 +18,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  // i.ytimg.com : miniatures des vidéos YouTube des activités.
+  // i.ytimg.com : miniatures des vidéos YouTube.
   `img-src 'self' data: blob: ${apiUrl.origin} https://i.ytimg.com`,
   "font-src 'self' data:",
   `connect-src 'self' ${apiUrl.origin}${isDev ? " ws: wss:" : ""}`,
